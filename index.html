@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="教招错题的对话式复习和间隔练习。">
+<title>教招对话练习</title>
+<style>
+:root{font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#eef4f5;color:#182d34}
+*{box-sizing:border-box}body{margin:0}main{max-width:790px;margin:auto;padding:20px 16px 55px}
+header{padding:24px;border-radius:20px;background:#173f47;color:#fff}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(1.7rem,6vw,2.75rem)}header p{color:#d3ecec}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #819c9f;border-radius:10px;background:white;padding:9px 13px;min-height:44px}
+button{cursor:pointer}button[aria-current=true],.primary{background:#175d5c;color:white;border-color:#175d5c}
+:focus-visible{outline:3px solid #db882e;outline-offset:2px}
+section,.bubble{background:#fff;border:1px solid #c7d9dc;border-radius:15px;padding:16px;margin:12px 0}
+.bubble p{white-space:pre-wrap;overflow-wrap:anywhere}.mine{background:#d9efeb;margin-left:8%}.feedback{border-left:4px solid #d28a39}
+small{font-size:.875rem;color:#45616a}label{display:block;margin:10px 0}textarea,input:not([type=checkbox]){width:100%}textarea{min-height:100px}
+@media(max-width:420px){main{padding:12px 10px 35px}header{padding:18px}nav button{flex:1;padding-inline:6px}.actions>*{flex:1}}
+</style>
+</head>
+<body><main>
+<header><h1>教招对话练习</h1><p>一问一答 · 闭卷复述 · 间隔复习</p><div id="stats"></div></header>
+<nav aria-label="复习板块"><button data-tab="review">对话复习</button><button data-tab="wrong">刷错题</button><button data-tab="plan">复习计划</button><button data-tab="add">添加错题</button></nav>
+<div id="page"></div>
+</main><script>const bankData = [["09","4","凯洛夫《教育学》","苏联二三十年代教育经验、全面发展、智育和教养","请闭卷复述「凯洛夫《教育学》」的完整考点。写出主要概念、分类或判断依据。"],
+["09","10","素质结构","生理是基础、心理是核心、社会是外显","请闭卷复述「素质结构」的完整考点。写出主要概念、分类或判断依据。"],
+["09","12","教师职业专业化文件","1966年巴黎《关于教师地位的建议》：教师职业是一种专门职业","请闭卷复述「教师职业专业化文件」的完整考点。写出主要概念、分类或判断依据。"],
+["09","13","叶澜五阶段","非关注、虚拟关注、生存关注、任务关注、自我更新关注；怎样教好是任务关注","请闭卷复述「叶澜五阶段」的完整考点。写出主要概念、分类或判断依据。"],
+["09","14","教学监控","计划、检查、评价、反馈、控制、调节","请闭卷复述「教学监控」的完整考点。写出主要概念、分类或判断依据。"],
+["09","18","课堂讨论法","前明确题目方法、搜集资料和列提纲；中围绕中心有据发言；后总结","请闭卷复述「课堂讨论法」的完整考点。写出主要概念、分类或判断依据。"],
+["09","19","要素主义","文化共同要素；新三艺：数学、自然科学、外语","请闭卷复述「要素主义」的完整考点。写出主要概念、分类或判断依据。"],
+["09","21","教学原则辨析","巩固性：运用旧知；直观性：感性材料；理论联系实际：联系生活实践","请闭卷复述「教学原则辨析」的完整考点。写出主要概念、分类或判断依据。"],
+["09","23","泛在学习","任何人、任何时间、任何地点、获取所需的任何信息","请闭卷复述「泛在学习」的完整考点。写出主要概念、分类或判断依据。"],
+["09","24","班级管理四模式","常规靠班规；平行是集体与个人双向影响；民主是参与决策；目标是围绕目标自控","请闭卷复述「班级管理四模式」的完整考点。写出主要概念、分类或判断依据。"],
+["09","25","研究方法","叙事讲并分析事件；经验总结提炼做法；行动研究边实践边改进；参与观察进入现场","请闭卷复述「研究方法」的完整考点。写出主要概念、分类或判断依据。"],
+["09","26","教师公正","依据教育规律与学生实际公平对待，是教师个体能动性的具体表现","请闭卷复述「教师公正」的完整考点。写出主要概念、分类或判断依据。"],
+["09","38","情绪四功能","动机激发行为；组织影响认知活动；信号传递信息；适应应对环境","请闭卷复述「情绪四功能」的完整考点。写出主要概念、分类或判断依据。"],
+["09","41","奥苏贝尔三种内驱力","认知求知、自我提高求成就地位、附属求重要他人认可","请闭卷复述「奥苏贝尔三种内驱力」的完整考点。写出主要概念、分类或判断依据。"],
+["09","43","皮亚杰四阶段","感知运动：客体永久性；前运算：符号表征；具体运算：守恒可逆；形式运算：假设演绎","请闭卷复述「皮亚杰四阶段」的完整考点。写出主要概念、分类或判断依据。"],
+["09","51","桑代克迁移论","共同要素说；用实验否定形式训练说","请闭卷复述「桑代克迁移论」的完整考点。写出主要概念、分类或判断依据。"],
+["09","58","塞尔曼五阶段","自我中心、社会信息、自我反省、相互、社会和习俗系统；反省是从别人角度看自己，相互是第三方看双方","请闭卷复述「塞尔曼五阶段」的完整考点。写出主要概念、分类或判断依据。"],
+["09","63","人的全面发展","旧式分工造成片面；机器大工业提供可能；社会主义制度是条件；教育与生产劳动结合是途径","请闭卷复述「人的全面发展」的完整考点。写出主要概念、分类或判断依据。"],
+["09","64","课程目标依据","学习者需要、社会生活需要、学科知识及其发展","请闭卷复述「课程目标依据」的完整考点。写出主要概念、分类或判断依据。"],
+["09","65","德育严慈相济","尊重信任与严格要求相结合；温而厉、威而不猛","请闭卷复述「德育严慈相济」的完整考点。写出主要概念、分类或判断依据。"],
+["09","68","新型师生关系","前提尊重理解；核心心理相容；关键教师素养；最高共享共创","请闭卷复述「新型师生关系」的完整考点。写出主要概念、分类或判断依据。"],
+["09","69","家庭与社会教育","家庭先导、感染、权威、针对、终身；社会教育具有补偿性","请闭卷复述「家庭与社会教育」的完整考点。写出主要概念、分类或判断依据。"],
+["09","70","教育目的体系","按题库：方针、目的、培养目标、课程目标、学段目标、单元教学目标、课时教学目标","请闭卷复述「教育目的体系」的完整考点。写出主要概念、分类或判断依据。"],
+["09","71","有意与无意注意","有意有目的且需意志努力；无意无预定目的且不需意志努力","请闭卷复述「有意与无意注意」的完整考点。写出主要概念、分类或判断依据。"],
+["09","72","迁移定义","经验影响另一学习或活动；包括知识、技能、态度和行为习惯；有正、负、零迁移","请闭卷复述「迁移定义」的完整考点。写出主要概念、分类或判断依据。"],
+["09","73","学校心理辅导","学习、人格、生活、职业","请闭卷复述「学校心理辅导」的完整考点。写出主要概念、分类或判断依据。"],
+["09","74","人格测验","自陈：MMPI、16PF、EPQ；投射：罗夏、TAT、句子完成、房树人；TAT是看图讲故事的主题统觉测验","请闭卷复述「人格测验」的完整考点。写出主要概念、分类或判断依据。"],
+["09","79","先行组织者三阶段","呈现组织者、呈现学习材料、加强认知结构；第三阶段回忆旧概念、概括新特征、复述精确定义、比较差异","先行组织者三阶段是什么？第三阶段有哪四种做法？"],
+["09","80","个别化教学","独立学习、程序教学、适应性教学、掌握学习、计算机辅助教学；适应性按差异调教学，掌握学习测后补教再测","请闭卷复述「个别化教学」的完整考点。写出主要概念、分类或判断依据。"],
+["11","1","教育的特殊矛盾","题库口径：受教育者与社会","请闭卷复述「教育的特殊矛盾」的完整考点。写出主要概念、分类或判断依据。"],
+["11","2","夸美纽斯与卢梭","夸美纽斯《大教学论》、直观、泛智、百科全书式课程；知识要有用处归卢梭","请闭卷复述「夸美纽斯与卢梭」的完整考点。写出主要概念、分类或判断依据。"],
+["11","6","杜威教育无目的论","教育即生长；教育过程具有内在的具体目的","请闭卷复述「杜威教育无目的论」的完整考点。写出主要概念、分类或判断依据。"],
+["11","7","教师劳动特点","复杂与创造、连续与广延、长期与间接、主体与示范、个体劳动与群体成果；创造性看因材施教、教法更新与教育机智","请闭卷复述「教师劳动特点」的完整考点。写出主要概念、分类或判断依据。"],
+["11","16","教学组织形式","小队教学是多位教师分工协作；分层走班重学生组织；翻转课堂重课前学习课内应用","请闭卷复述「教学组织形式」的完整考点。写出主要概念、分类或判断依据。"],
+["11","22","纲要信号图表法","题库突出作用：贯彻理论知识起主导作用的原则","请闭卷复述「纲要信号图表法」的完整考点。写出主要概念、分类或判断依据。"],
+["11","23","德育功能","社会性作用于社会；个体性含生存、发展、享用；教育性含自身育人价值和对其他教育子系统的作用","德育有哪三种功能？个体性功能分哪三项？"],
+["11","29","四种板书","提纲式列层级；表格式作比较；图解式画结构；线索式串主线","请闭卷复述「四种板书」的完整考点。写出主要概念、分类或判断依据。"],
+["11","33","记忆类型","按时间：感觉、短时、长时；短时容量有限是瓶颈；语义记一般知识，情景记个人经历","请闭卷复述「记忆类型」的完整考点。写出主要概念、分类或判断依据。"],
+["11","37","神经相互诱导","时间：同时或相继；方向：抑制引起兴奋为正，兴奋引起抑制为负","抑制结束后兴奋增强，是什么诱导？分别说明时间和方向。"],
+["11","38","遗忘四解释","痕迹衰退：时间；提取失败：缺线索；干扰抑制：旧扰新前摄、新扰旧倒摄；压抑说：回避不快体验","请闭卷复述「遗忘四解释」的完整考点。写出主要概念、分类或判断依据。"],
+["11","43","学习分类","内隐与外显看意识；接受与发现看知识怎么得到；有意义与机械看新旧知识是否建立实质联系","请闭卷复述「学习分类」的完整考点。写出主要概念、分类或判断依据。"],
+["11","44","操作性条件作用","加刺激行为增是正强化，撤厌恶刺激行为增是负强化；行为下降分正负惩罚；停止原强化是消退","老师训斥后学生违纪反而增加，按题库为什么叫正强化？再区分正负强化、惩罚和消退。"],
+["11","49","两种意义学习","罗杰斯看切身经验、情感与个人意义；奥苏贝尔看新旧知识的实质联系","请闭卷复述「两种意义学习」的完整考点。写出主要概念、分类或判断依据。"],
+["11","53","知识类型","陈述性是什么为什么；程序性怎么做；策略性怎么计划、监控和调整","请闭卷复述「知识类型」的完整考点。写出主要概念、分类或判断依据。"],
+["11","54","技能特点与阶段","心智：观念、内隐、简缩；原型定向、操作、内化。操作：客观、外显、展开；操作定向、模仿、整合、熟练","心智技能与操作技能各有哪三个特点？分别列出两类技能的形成阶段。"],
+["11","56","学习动机","内部外部、近景直接远景间接、高尚低级；自我提高属外部；动机效率倒U，任务越难适宜强度通常越低","请闭卷复述「学习动机」的完整考点。写出主要概念、分类或判断依据。"],
+["11","59","福勒和布朗三阶段","生存看能否被认可；情境看备课教法成绩；学生看个别差异和发展","福勒和布朗的三个阶段是什么？琢磨怎样备课和提高成绩属于哪个阶段？"],
+["11","60","专家与新手","专家靠丰富且组织良好的领域知识和特有记忆策略；解题抓深层原理，监控并调整策略","请闭卷复述「专家与新手」的完整考点。写出主要概念、分类或判断依据。"],
+["11","62","现代教学三大流派","赞科夫发展性、布鲁纳结构主义、瓦·根舍因范例；巴班斯基是最优化","请闭卷复述「现代教学三大流派」的完整考点。写出主要概念、分类或判断依据。"],
+["11","63","古代学校教育","与生产劳动分离、阶级等级性、偏重人文知识、方法自学对辩和死记硬背","古代学校教育与劳动关系如何？有什么阶级特点？内容偏重什么？方法有哪些？"],
+["11","64","终身教育","一生所受各种教育总和；终身性是最大特点，还有自主性、灵活性","请闭卷复述「终身教育」的完整考点。写出主要概念、分类或判断依据。"],
+["11","65","课程计划、标准、教材","计划管开课与课时；标准定学科基本要求，是教材编写教学评价依据；教材落实课程内容","请闭卷复述「课程计划、标准、教材」的完整考点。写出主要概念、分类或判断依据。"],
+["11","72","先行组织者四条件","材料有组织、组织者概括水平更高、教师呈现讲授解释、直接提供概念和原理","请闭卷复述「先行组织者四条件」的完整考点。写出主要概念、分类或判断依据。"],
+["11","74","三种概念","连言或合取：都要；选言或析取：任一即可；关系：依相互关系判断","同时具备所有属性、满足任一属性、取决于事物之间的关系，分别是哪三类概念？"],
+["11","77","计算机辅助教学","交互性、即时反馈、生动形象呈现、自定步调","计算机辅助教学有哪些优势？学生可以自己决定是否重看，这体现哪一项？"],
+["11","80","心理健康特点","相对性看程度；动态性看状态随时间；社会历史性看标准随时代文化","请闭卷复述「心理健康特点」的完整考点。写出主要概念、分类或判断依据。"],
+["13","1","教育规律","非线性复杂、多样与不确定，按题库对应或然性；客观性强调规律客观存在","请闭卷复述「教育规律」的完整考点。写出主要概念、分类或判断依据。"],
+["13","2","教育学独立","资本主义社会初期；联系夸美纽斯《大教学论》","请闭卷复述「教育学独立」的完整考点。写出主要概念、分类或判断依据。"],
+["13","4","教育形态","形式化程度：制度化与非制度化；场所：家庭学校社会；另可按历史阶段或生产形态划分","请闭卷复述「教育形态」的完整考点。写出主要概念、分类或判断依据。"],
+["13","6","教育的经济功能","培养劳动者是再生产劳动力；传播已有科学知识是再生产科学知识","请闭卷复述「教育的经济功能」的完整考点。写出主要概念、分类或判断依据。"],
+["13","8","三种学制","西欧双轨、美国单轨、苏联分支型；双轨纵向并行，单轨横向分段，分支先统一后分流","西欧、美国、苏联各对应哪种学制？分别描述三种学制的结构。"],
+["13","16","课程理论","存在主义重人的存在、情感体验；经验中心重儿童经验兴趣；社会改造重社会重建；学科中心重学科组织","请闭卷复述「课程理论」的完整考点。写出主要概念、分类或判断依据。"],
+["13","17","教学过程本质","按题库最早、影响最大：特殊认识说；学生在教师指导下以间接经验为主","请闭卷复述「教学过程本质」的完整考点。写出主要概念、分类或判断依据。"],
+["13","23","德育原则辨析","长善救失靠积极因素激发自我教育；疏导循循善诱；因材施教看差异；尊重与严格相结合看严慈相济","请闭卷复述「德育原则辨析」的完整考点。写出主要概念、分类或判断依据。"],
+["13","24","德育模式","体谅重关心他人，教师中性引导；认知重道德两难与判断；社会模仿重榜样与观察","请闭卷复述「德育模式」的完整考点。写出主要概念、分类或判断依据。"],
+["13","29","课堂提问","识记直接回忆；理解解释归纳；应用使用知识；分析辨关系；综合或创造组织新方案；评价作判断","请闭卷复述「课堂提问」的完整考点。写出主要概念、分类或判断依据。"],
+["13","30","教育强国纲要经费指标","按2024—2035年纲要题库：财政性教育经费支出占GDP不低于4%","请闭卷复述「教育强国纲要经费指标」的完整考点。写出主要概念、分类或判断依据。"],
+["13","32","知觉特征","选择性分对象背景；整体性组织成整体；理解性用旧经验解释；恒常性条件变化时相对稳定","用旧经验解释眼前的图形，体现知觉的什么特点？再列全知觉的四种特点。"],
+["13","36","意志四品质","自觉性明目标；果断性经合理思考及时决定；坚持性克服困难；自制力控制行为","未经考虑就草率决定，说明哪个意志品质有待发展？再列全四种意志品质。"],
+["13","47","社会助长与抑制","他人在场时熟练简单任务可能促进，生疏复杂任务易受抑制","请闭卷复述「社会助长与抑制」的完整考点。写出主要概念、分类或判断依据。"],
+["13","54","学业求助","执行性请他人代做；工具性要提示后自己解决；回避求助是不愿请求帮助","找同学代做、请同学提示再自己做、遇到困难也不求助，分别属于什么？"],
+["13","66","教案研制","设计撰写、实施检验、评价修改","请闭卷复述「教案研制」的完整考点。写出主要概念、分类或判断依据。"],
+["13","69","冒名顶替入学","按截图所引条文：撤销资格及禁考2—5年、撤证、公职开除、违反治安受处罚、构成犯罪追究刑责","请闭卷复述「冒名顶替入学」的完整考点。写出主要概念、分类或判断依据。"],
+["13","70","科技教育学段","按题库：小学低感知体验与兴趣；小学中高概念理解和动手探究；初中实践探究与技术应用；高中实验探究与工程实践","请闭卷复述「科技教育学段」的完整考点。写出主要概念、分类或判断依据。"],
+["13","77","皮亚杰适应过程","图式、同化、顺应、平衡；同化是旧图式纳入新信息，顺应是改变图式；按题库游戏偏同化、模仿偏顺应","儿童把木棍当马骑与照着大人动作模仿，各偏向同化还是顺应？解释图式、同化、顺应、平衡。"],
+["13","79","阿特金森成就动机","追求成功偏中等；避免失败偏极易或极难","追求成功和避免失败的人分别偏好什么难度的任务？为什么？"]];
+</script><script>const page = document.querySelector("#page");
+const stats = document.querySelector("#stats");
+const intervals = [1, 3, 7, 14, 30];
+const key = "jiaozhao-dialogue-v1";
+const studyDate = () => new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Shanghai"}).format(new Date());
+function shift(date, offset) {
+  const value = new Date(date + "T00:00:00Z");
+  value.setUTCDate(value.getUTCDate() + offset);
+  return value.toISOString().slice(0, 10);
+}
+let state;
+try { state = JSON.parse(localStorage.getItem(key)); } catch {}
+state ??= {progress:{}, items:[]};
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(state)); return true; }
+  catch { return false; }
+}
+const originals = bankData.map(([day, number, title, answer, question]) => ({
+  id:day+"-"+number, date:"2026-12-"+day, number, title, answer, question,
+  uncertain:day==="11" && ["23","29","33","37","38"].includes(number)
+}));
+const bank = () => [...originals,...state.items];
+const dueDate = item => state.progress[item.id]?.next ?? item.date;
+const weak = item => (state.progress[item.id]?.level ?? 0) === 0;
+const rubrics = {
+  "09-74":["自陈","投射","主题统觉"],
+  "09-79":["呈现","学习材料","认知结构","回忆","概括","复述","差异"],
+  "11-23":["社会性","个体性","教育性","生存","发展","享用"],
+  "11-37":["相继","正诱导","抑制","兴奋"],
+  "11-44":["正强化","增加","负强化","惩罚","消退"],
+  "11-54":["观念性","内隐性","简缩性","客观性","外显性","展开性","原型定向","原型操作","原型内化","操作定向","操作模仿","操作整合","操作熟练"],
+  "11-59":["关注生存","关注情境","关注学生"],
+  "11-63":["生产劳动","阶级","等级","人文","自学","对辩","背"],
+  "11-74":["合取/连言","析取/选言","关系"],
+  "11-77":["交互","即时反馈/及时反馈","生动形象","自定步调"],
+  "13-8":["双轨","单轨","分支","纵向","横向","分流"],
+  "13-32":["选择性","整体性","理解性","恒常性"],
+  "13-36":["自觉性","果断性","坚持性","自制力/自制性"],
+  "13-54":["执行性","工具性","回避"],
+  "13-77":["图式","同化","顺应","平衡"],
+  "13-79":["追求成功","避免失败","中等","极易/很容易","极难/很难"]
+};
+function feedback(item, response) {
+  const terms=rubrics[item.id];
+  if(!terms||response==="卡住了")return "";
+  const missed=terms.filter(term=>!term.split("/").some(word=>response.includes(word)));
+  return missed.length
+    ? "<p><strong>可补核的关键词</strong> "+escape(missed.join("、"))+"。如果你用了同义表达，按参考要点核对。</p>"
+    : "<p>预设关键词已出现。请核对术语之间的对应和判断理由。</p>";
+}
+const escape = text => String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let tab = "review", selected = "", queue = [], cursor = 0, phase = "ask", response = "", message = "";
+function listen(selector, event, handler) { document.querySelector(selector)?.addEventListener(event,handler); }
+function filters() {
+  const dates = [...new Set(bank().map(item => item.date))].sort().reverse();
+  return '<label>题目批次 <select id="batch"><option value="">全部批次</option>'+dates.map(date =>
+    '<option '+(selected===date?'selected ':'')+'value="'+date+'">'+date+'</option>').join("")+'</select></label>';
+}
+function start(mode) {
+  queue = bank().filter(item => (!selected || item.date===selected) &&
+    (mode==="due" ? dueDate(item)<=studyDate() : mode==="weak" ? weak(item) : true));
+  if (mode==="random") {
+    for(let i=queue.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [queue[i],queue[j]]=[queue[j],queue[i]];
+    }
+  } else queue.sort((a,b) => Number(weak(b))-Number(weak(a)) || Number(b.uncertain)-Number(a.uncertain) || dueDate(a).localeCompare(dueDate(b)));
+  queue=queue.slice(0,10);
+  cursor=0; phase="ask"; response="";
+  message=queue.length ? "" : "这个批次暂时没有符合条件的题。";
+  render();
+  document.querySelector("#answer")?.focus();
+}
+function grade(item, correct) {
+  const level = correct ? Math.min((state.progress[item.id]?.level ?? 0)+1,intervals.length) : 0;
+  const next = shift(studyDate(), correct ? intervals[level-1] : 1);
+  state.progress[item.id]={level,next};
+  const persisted=save();
+  message=(persisted?"下次复测 "+next+"。":"浏览器未能保存进度，本次记录只在当前页面有效。");
+  cursor++; phase="ask"; response="";
+  render();
+  document.querySelector("#answer")?.focus();
+}
+function session() {
+  const item=queue[cursor];
+  page.innerHTML="<h2>"+(tab==="wrong"?"刷错题":"对话复习")+"</h2>"+filters()+
+    '<div class="actions"><button class="primary" data-mode="due">开始到期复习</button><button data-mode="weak">练未掌握题</button><button data-mode="random">随机抽题</button></div>'+
+    (message?'<p role="status">'+escape(message)+'</p>':"")+
+    (!item ? '<section>'+(queue.length?"这轮练完了。":"选一种练法，我会一次问你一道。每轮最多 10 题。")+'</section>' :
+     '<div class="bubble"><small>教招陪练 · '+(cursor+1)+' / '+queue.length+' · '+escape(item.date+' 第 '+item.number+' 题')+
+     (item.uncertain?' · 答对但不确定':'')+'</small><p>'+escape(item.question)+'</p></div>'+
+     (phase==="ask"||phase==="retry"?'<form id="answer-form" class="bubble"><label for="answer">'+(phase==="retry"?"再用自己的话答一次":"你的回答")+
+     '</label><textarea id="answer" placeholder="写关键词或完整答案" required></textarea><div class="actions"><button class="primary">提交回答</button><button type="button" id="skip">卡住了</button></div></form>':'')+
+     (phase==="check"||phase==="retry"?'<div class="bubble mine"><small>你的回答</small><p>'+escape(response)+'</p></div>'+
+     '<div class="bubble feedback"><small>参考要点 · 请核对有无漏项或术语混淆</small>'+feedback(item,response)+'<p>'+escape(item.answer)+'</p></div>'+
+     (phase==="check"?'<div class="actions"><button class="primary" id="known">答全且能解释</button><button id="retry">补测这一题</button><button id="hard">仍不确定，明天再测</button></div>':''):""));
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>start(b.dataset.mode));
+  listen("#batch","change",e=>{selected=e.target.value;queue=[];cursor=0;message="";render();});
+  listen("#answer-form","submit",e=>{
+    e.preventDefault();
+    const input=document.querySelector("#answer").value.trim();
+    if(!input)return;
+    response=input;phase="check";render();document.querySelector("#known")?.focus();
+  });
+  listen("#skip","click",()=>{response="卡住了";phase="check";render();document.querySelector("#retry")?.focus();});
+  listen("#retry","click",()=>{phase="ask";response="";message="补测已开始。请合上参考答案，重新回答这道题。";render();document.querySelector("#answer")?.focus();});
+  listen("#known","click",()=>grade(item,true));
+  listen("#hard","click",()=>grade(item,false));
+}
+function plan() {
+  const groups={};
+  for(const item of bank()) {
+    const day=dueDate(item)<=studyDate()?"到期可练":dueDate(item);
+    groups[day]=(groups[day]??0)+1;
+  }
+  page.innerHTML='<h2>复习计划</h2><section><p>答全且能解释后，下次复习依次间隔 1、3、7、14、30 天。答错、漏项或犹豫，安排次日再测。</p><p>从最近一次作答日计算间隔。新题当天就进入到期队列。</p></section>'+
+    Object.entries(groups).sort(([a],[b])=>a==="到期可练"?-1:b==="到期可练"?1:a.localeCompare(b))
+    .map(([day,count])=>'<section><strong>'+escape(day)+'</strong> · '+count+' 道</section>').join("");
+}
+function add() {
+  page.innerHTML='<h2>添加错题</h2><section><p>自己补录的题目和作答进度保存在本机浏览器。也可以把错题发到原聊天，由我整理后更新这个网站的题库。</p>'+
+    '<form id="add"><label>题目<textarea name="question" required></textarea></label><label>完整参考要点<textarea name="answer" required></textarea></label>'+
+    '<label><input name="uncertain" type="checkbox"> 原题答对但不确定</label><button class="primary">加入错题和复习计划</button><p id="saved" role="status"></p></form></section>';
+  listen("#add","submit",e=>{
+    e.preventDefault();const form=new FormData(e.target);
+    const question=form.get("question").trim(),answer=form.get("answer").trim();
+    if(!question||!answer)return;
+    state.items.push({id:"custom-"+Date.now(),date:studyDate(),number:"补录",question,answer,uncertain:form.has("uncertain")});
+    const persisted=save();
+    e.target.reset();updateStats();
+    document.querySelector("#saved").textContent=persisted?"已保存，今天可以刷到这题。":"已加入本次练习，浏览器未能长期保存。";
+  });
+}
+function updateStats() {
+  stats.textContent=bank().length+" 道题 · "+bank().filter(item=>dueDate(item)<=studyDate()).length+" 道到期";
+}
+function render() {
+  updateStats();
+  document.querySelectorAll("[data-tab]").forEach(button=>button.setAttribute("aria-current",button.dataset.tab===tab));
+  if(tab==="plan")plan();else if(tab==="add")add();else session();
+}
+document.querySelectorAll("[data-tab]").forEach(button=>button.onclick=()=>{
+  if(tab!==button.dataset.tab){tab=button.dataset.tab;queue=[];cursor=0;message="";render();}
+});
+start("due");
+</script></body>
+</html>
